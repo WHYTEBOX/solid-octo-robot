@@ -28,7 +28,7 @@ exports.handler = async (event) => {
 
     // Initialize the Gemini client
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+    const model = genAI.getGenerativeModel({ model: "gemini-1.0-pro" });
 
     // Send the prompt to the model
     const result = await model.generateContent(prompt);
