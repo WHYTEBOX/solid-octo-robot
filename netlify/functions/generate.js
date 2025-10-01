@@ -10,7 +10,7 @@ exports.handler = async (event) => {
   }
 
   // Get the Gemini API key from Netlify's environment variables.
-  const apiKey = "AIzaSyAo8vVEriUaeAOcULA-wMBJgvy_hfs20Mw";
+  const apiKey = "AIzaSyBMDQx_UsjXWO2KOmnjq9B9I8zQNuAvRR8";
   if (!apiKey) {
     console.error("Gemini API key not found.");
     return {
