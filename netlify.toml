@@ -1,0 +1,1 @@
+netlify.toml[build]The root of the site is where index.html is located.publish = "."[functions]This specifies the directory for all serverless functions.directory = "netlify/functions/"

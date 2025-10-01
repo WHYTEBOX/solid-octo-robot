@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Careers Festival 2025 - Marcomms Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f0f4f8; }
+        .chart-container { position: relative; width: 100%; max-width: 400px; margin-left: auto; margin-right: auto; height: 300px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        .ai-input { transition: border-color 0.3s, box-shadow 0.3s; }
+        .ai-input:focus { border-color: #0072B5; box-shadow: 0 0 0 3px rgba(0, 114, 181, 0.3); }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #0072B5; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="text-[#00446A]">
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#00446A] mb-2">Careers Festival 2025</h1>
+            <p class="text-xl md:text-2xl text-[#0072B5]">Project Co-pilot Dashboard</p>
+        </header>
+        
+        <section id="dashboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            <div class="bg-white rounded-lg shadow-md p-6 text-center"><h3 class="text-lg font-semibold text-[#0072B5] mb-2">Total Tasks</h3><p id="totalTasks" class="text-5xl font-bold text-[#00446A]">0</p></div>
+            <div class="bg-white rounded-lg shadow-md p-6 text-center"><h3 class="text-lg font-semibold text-[#0072B5] mb-2">Team Members</h3><p class="text-5xl font-bold text-[#00446A]">5</p></div>
+            <div class="bg-white rounded-lg shadow-md p-6 text-center"><h3 class="text-lg font-semibold text-[#0072B5] mb-2">Due Today</h3><p id="dueToday" class="text-5xl font-bold text-red-500">0</p></div>
+            <div class="bg-white rounded-lg shadow-md p-6 text-center"><h3 class="text-lg font-semibold text-[#0072B5] mb-2">Blocked Tasks</h3><p id="blockedTasks" class="text-5xl font-bold text-amber-500">0</p></div>
+        </section>
+
+        <section id="ai-assistant" class="mb-12 bg-white rounded-lg shadow-md p-6">
+            <div class="text-center mb-8"><h2 class="text-3xl font-bold">🚀 AI Co-pilot</h2><p class="text-[#0072B5]">Your intelligent assistant for project insights.</p></div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+                <div class="flex flex-col"><label for="aiPersona" class="mb-2 font-semibold text-[#0072B5]">1. Select Persona</label><select id="aiPersona" class="ai-input w-full p-3 border border-gray-300 rounded-lg bg-white"><option value="Project Manager">Project Manager</option><option value="Risk Analyst">Risk Analyst</option><option value="Communications Assistant">Comms Assistant</option></select></div>
+                <div class="flex flex-col"><label for="aiTaskFocus" class="mb-2 font-semibold text-[#0072B5]">2. Select Task Focus</label><select id="aiTaskFocus" class="ai-input w-full p-3 border border-gray-300 rounded-lg bg-white"><option value="overview">Project Overview</option></select></div>
+                <div class="flex flex-col"><button id="askCopilotBtn" class="bg-[#0072B5] text-white font-bold py-3 px-6 rounded-lg hover:bg-[#005a8c] transition duration-300 w-full">Ask Co-pilot</button></div>
+            </div>
+            <div class="flex flex-col mt-4"><label for="customInstruction" class="mb-2 font-semibold text-[#0072B5]">3. (Optional) Add Custom Instructions</label><input type="text" id="customInstruction" placeholder="e.g., 'draft this as a slack message', 'make it more formal'" class="ai-input w-full p-3 border border-gray-300 rounded-lg bg-white"></div>
+        </section>
+
+        <section id="status-breakdown" class="mb-12 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-3xl font-bold text-center mb-2">Task Status Breakdown</h2>
+            <div class="chart-container"><canvas id="statusChart"></canvas></div>
+        </section>
+    </div>
+
+    <div id="aiModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+            <div class="p-4 border-b flex justify-between items-center"><h3 id="modalTitle" class="text-xl font-bold text-[#00446A]">AI Generated Response</h3><button id="closeModalBtn" class="text-gray-500 hover:text-gray-800 text-3xl leading-none">&times;</button></div>
+            <div id="modalContent" class="p-6 overflow-y-auto"><div id="loader" class="flex justify-center items-center h-40"><div class="loader"></div></div><div id="responseText" class="whitespace-pre-wrap"></div></div>
+            <div class="p-4 border-t flex justify-end gap-2"><button id="copyBtn" class="bg-[#0072B5] text-white font-bold py-2 px-4 rounded-lg hover:bg-[#005a8c] transition duration-300">Copy</button><button id="closeModalBtn2" class="bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 transition duration-300">Close</button></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const projectData = {
+                projectName: "Careers Festival 2025 Marcomms Campaign",
+                tasks: [
+                    { id: '1a', name: 'Distribute Asset Repository', owner: 'Cherry', status: 'Pending', blockedBy: null },
+                    { id: '1b', name: 'Proof Assets', owner: 'DA', status: 'Blocked', blockedBy: '1a' },
+                    { id: '3a', name: 'Submit First Wave Comms', owner: 'DA', status: 'Due Today', blockedBy: null },
+                    { id: '2b', name: 'Convert to UTM Links', owner: 'DA', status: 'In Progress', blockedBy: null },
+                    { id: '4a', name: 'Draft Internal Comms', owner: 'DA', status: 'Due Today', blockedBy: null },
+                    { id: '4b', name: 'Share Internal Comms', owner: 'DA', status: 'Blocked', blockedBy: '4a' },
+                    { id: '5a', name: 'Handover to Student Comms', owner: 'DA', status: 'Pending', blockedBy: '3a' }
+                ]
+            };
+            
+            const statusColors = { 'Pending': '#8DD5F2', 'Blocked': '#ffca28', 'Due Today': '#ef4444', 'In Progress': '#00A5E5', 'To Do': '#0072B5', 'Completed': '#34d399' };
+
+            function updateDashboard() {
+                document.getElementById('totalTasks').innerText = projectData.tasks.length;
+                document.getElementById('dueToday').innerText = projectData.tasks.filter(t => t.status === 'Due Today').length;
+                document.getElementById('blockedTasks').innerText = projectData.tasks.filter(t => t.status === 'Blocked').length;
+
+                const taskFocusSelect = document.getElementById('aiTaskFocus');
+                taskFocusSelect.innerHTML = '<option value="overview">Project Overview</option>';
+                projectData.tasks.forEach(task => {
+                    const option = document.createElement('option');
+                    option.value = task.id;
+                    option.innerText = `${task.id.toUpperCase()}: ${task.name}`;
+                    taskFocusSelect.appendChild(option);
+                });
+
+                const statusCounts = projectData.tasks.reduce((acc, task) => {
+                    acc[task.status] = (acc[task.status] || 0) + 1;
+                    return acc;
+                }, {});
+                
+                const labels = Object.keys(statusCounts);
+                const data = Object.values(statusCounts);
+                const backgroundColors = labels.map(label => statusColors[label] || '#cccccc'); 
+
+                statusChart.data.labels = labels;
+                statusChart.data.datasets[0].data = data;
+                statusChart.data.datasets[0].backgroundColor = backgroundColors;
+                statusChart.update();
+            }
+
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            const statusChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderColor: '#FFFFFF', borderWidth: 3 }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom' } } }
+            });
+
+            const aiModal = document.getElementById('aiModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const loader = document.getElementById('loader');
+            const responseText = document.getElementById('responseText');
+            const closeModalBtns = [document.getElementById('closeModalBtn'), document.getElementById('closeModalBtn2')];
+            const copyBtn = document.getElementById('copyBtn');
+
+            const openModal = () => aiModal.classList.remove('hidden');
+            const closeModal = () => aiModal.classList.add('hidden');
+            
+            closeModalBtns.forEach(btn => btn.addEventListener('click', closeModal));
+            copyBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(responseText.innerText);
+                copyBtn.innerText = 'Copied!';
+                setTimeout(() => { copyBtn.innerText = 'Copy'; }, 2000);
+            });
+
+            async function callGeminiAPI(prompt) {
+                const apiUrl = '/.netlify/functions/generate'; 
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const result = await response.json();
+                if (result.text) return result.text;
+                throw new Error('Invalid response from server');
+            }
+            
+            document.getElementById('askCopilotBtn').addEventListener('click', async () => {
+                const persona = document.getElementById('aiPersona').value;
+                const taskId = document.getElementById('aiTaskFocus').value;
+                const customInstruction = document.getElementById('customInstruction').value;
+
+                modalTitle.innerText = '🚀 Co-pilot is thinking...';
+                responseText.style.display = 'none';
+                loader.style.display = 'flex';
+                openModal();
+                
+                let taskContext;
+                if (taskId === 'overview') {
+                    taskContext = `The user wants a high-level overview. Project data is: ${JSON.stringify(projectData.tasks)}`;
+                } else {
+                    const task = projectData.tasks.find(t => t.id === taskId);
+                    if(task.blockedBy) task.blockerName = projectData.tasks.find(t => t.id === task.blockedBy).name;
+                    taskContext = `The user wants to focus on task '${task.name}'. Task data is: ${JSON.stringify(task)}`;
+                }
+                
+                let prompt = `Persona: ${persona}. Task: ${taskContext}.`;
+                if(customInstruction) prompt += ` Custom Instruction: "${customInstruction}".`;
+                prompt += ` Provide a helpful, clear, and actionable response. Format with markdown.`;
+
+                try {
+                    const result = await callGeminiAPI(prompt);
+                    responseText.innerText = result;
+                } catch(error) {
+                    responseText.innerText = `Error: Could not get a response. Please check the browser console.`;
+                    console.error('Error calling AI:', error);
+                } finally {
+                    loader.style.display = 'none';
+                    responseText.style.display = 'block';
+                }
+            });
+            
+            updateDashboard();
+        });
+    </script>
+</body>
+</html>
